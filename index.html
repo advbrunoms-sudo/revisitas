@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Revisitas">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Revisitas</title>
+<style>
+:root{
+  --bg:#f5f4ef;--card:#fff;--ink:#1f2a27;--muted:#6b7773;--line:#e3e1d8;
+  --pri:#2f6f5e;--pri-ink:#fff;--ok:#2f7d4f;--warn:#b7791f;--late:#b83a3a;--tag:#e8f1ee;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141a18;--card:#1e2623;--ink:#eef2f0;--muted:#98a5a0;--line:#2c3733;--pri:#4f9d87;--pri-ink:#0b1210;--ok:#6cc08b;--warn:#e0b050;--late:#e57373;--tag:#22332e}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body.lock{overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--pri)}
+.top{position:sticky;top:0;z-index:5;background:var(--pri);color:var(--pri-ink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:20px;flex:1}
+.top small{opacity:.85}
+.icon{background:transparent;border:0;color:inherit;font-size:22px;padding:6px 10px;border-radius:10px;cursor:pointer}
+.tools{padding:12px 16px 4px}
+#q{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;align-items:center}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);padding:8px 12px;border-radius:999px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.sortrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);padding:2px 0 0}
+.sortrow select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:13px}
+#list{padding:8px 16px 110px;display:grid;gap:10px}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;align-items:flex-start}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--tag);display:flex;align-items:center;justify-content:center;font-size:26px}
+.card .nm{font-weight:600}
+.card .ad{color:var(--muted);font-size:14px}
+.card .q{font-size:13px;margin-top:4px;color:var(--ink)}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;margin-top:4px;border:1px solid currentColor}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.late{color:var(--late)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+#fab{position:fixed;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;background:var(--pri);color:var(--pri-ink);border:0;border-radius:14px;padding:15px;font-weight:700;font-size:17px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.banner{margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:#fff3d6;color:#6b4e00;font-size:14px;display:flex;gap:10px;align-items:center}
+.banner button{margin-left:auto;border:0;background:#6b4e00;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto}
+.sh-head{position:sticky;top:0;z-index:2;background:var(--pri);color:var(--pri-ink);padding:calc(8px + env(safe-area-inset-top)) 10px 8px;display:flex;align-items:center;gap:6px}
+.sh-head h2{margin:0;font-size:18px}
+.sh-body{padding:14px 16px calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.fld{display:block;margin:0 0 14px}
+.fld>span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.fld input,.fld textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.sec{margin:20px 0 10px;font-weight:700;font-size:15px;color:var(--pri)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 14px;background:var(--pri);color:var(--pri-ink);font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--late);border:1px solid var(--late)}
+.btn.small{padding:7px 10px;font-size:14px}
+.btn.full{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.row>.btn{flex:1}
+.photo{width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin:6px 0 8px;display:block}
+.muted{color:var(--muted)}
+.hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+.big{font-size:22px;margin:4px 0 8px}
+.tag{display:inline-block;background:var(--tag);padding:6px 10px;border-radius:10px;font-size:14px}
+.visit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.visit b{display:block;margin-bottom:4px}
+.visit p{margin:4px 0}
+.visit .row{margin:8px 0 0}
+.sync{font-size:18px}
+.auth{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:calc(40px + env(safe-area-inset-top)) 16px 40px}
+.auth[hidden]{display:none}
+.auth-card{width:100%;max-width:420px}
+.auth-card h1{color:var(--pri);margin:0 0 6px}
+.err{color:var(--late)}
+.warnbox{background:#fff3d6;color:#6b4e00;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.q-hl{background:var(--tag);border-radius:10px;padding:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Revisitas <small id="count"></small></h1>
+  <span id="sync" class="sync"></span>
+  <button class="icon" id="menuBtn" aria-label="Menu">⋯</button>
+</div>
+<div id="banner"></div>
+<div class="tools">
+  <input id="q" type="search" placeholder="Buscar nome, endereço, texto, pergunta…">
+  <div class="chips" id="chips"></div>
+  <div class="sortrow">
+    <span id="resCount"></span>
+    <select id="sort" aria-label="Ordenar">
+      <option value="old">Mais tempo sem visita primeiro</option>
+      <option value="new">Visita mais recente primeiro</option>
+    </select>
+  </div>
+</div>
+<main id="list"></main>
+<button id="fab">＋ Nova revisita</button>
+<div id="sheet" class="sheet" hidden></div>
+<div id="auth" class="auth" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script type="module">
+import { cloud } from './cloud.js';
+/* ========== utilidades ========== */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const daysSince = iso => {
+  if (!iso) return 0;
+  const [y, m, d] = iso.split('-').map(Number);
+  const a = new Date(y, m - 1, d), n = new Date();
+  const b = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  return Math.round((b - a) / 864e5);
+};
+const fmt = iso => iso ? iso.split('-').reverse().join('/') : '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const lastVisit = c => (c.visits && c.visits.length) ? c.visits[0] : null;
+const ago = d => d <= 0 ? 'hoje' : d === 1 ? 'ontem' : 'há ' + d + ' dias';
+const waNum = p => { let n = String(p || '').replace(/\D/g, ''); if (n.length === 10 || n.length === 11) n = '55' + n; return n; };
+const mapUrl = c => 'https://www.google.com/maps?q=' + c.lat + ',' + c.lng;
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+/* ========== estado ========== */
+let contacts = [];
+let flt = { q: '', min: 0, sort: 'old' };
+const get = id => contacts.find(c => c.id === id);
+function sortVisits(c) { c.visits.sort((a, b) => (b.date || '').localeCompare(a.date || '')); }
+function setSync(state) {
+  const el = $('#sync');
+  const t = { ok: ['☁️', 'Sincronizado'], pending: ['⏳', 'Salvando / aguardando sinal'], offline: ['📴', 'Sem internet — salvo no aparelho'], err: ['⚠️', 'Erro de sincronização'] }[state];
+  el.textContent = t ? t[0] : ''; el.title = t ? t[1] : '';
+}
+function syncError(e) { console.error(e); setSync('err'); }
+async function saveContact(c) {
+  sortVisits(c);
+  if (JSON.stringify(c).length > 900000) throw new Error('grande');
+  const i = contacts.findIndex(x => x.id === c.id);
+  if (i >= 0) contacts[i] = c; else contacts.push(c);
+  cloud.put(c).catch(syncError); // não espera o servidor: funciona offline
+}
+async function removeContact(id) {
+  contacts = contacts.filter(x => x.id !== id);
+  cloud.del(id).catch(syncError);
+}
+
+/* ========== lista ========== */
+function renderBanner() {
+  const b = $('#banner');
+  const lb = Number(ls.get('lastBackup') || 0);
+  const old = !lb || (Date.now() - lb) > 30 * 864e5;
+  if (contacts.length && old) {
+    b.innerHTML = '<div class="banner">💾 Faça um backup dos seus dados. <button id="bkNow">Fazer agora</button></div>';
+    $('#bkNow').onclick = exportBackup;
+  } else b.innerHTML = '';
+}
+function renderChips() {
+  const opts = [[0, 'Todos'], [15, '+15 dias'], [30, '+30 dias'], [60, '+60 dias']];
+  const custom = ![0, 15, 30, 60].includes(flt.min);
+  $('#chips').innerHTML = opts.map(([v, l]) => `<button class="chip ${flt.min === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('') +
+    `<button class="chip ${custom ? 'on' : ''}" data-v="custom">${custom ? '+' + flt.min + ' dias' : 'Outro período…'}</button>`;
+  $('#chips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    if (b.dataset.v === 'custom') {
+      const n = parseInt(prompt('Mostrar quem está sem visita há mais de quantos dias?', flt.min || 20), 10);
+      if (!isNaN(n) && n >= 0) flt.min = n;
+    } else flt.min = Number(b.dataset.v);
+    renderList();
+  });
+}
+function renderList() {
+  renderBanner(); renderChips();
+  $('#count').textContent = contacts.length ? '· ' + contacts.length : '';
+  const q = norm(flt.q);
+  let arr = contacts.filter(c => {
+    const lv = lastVisit(c);
+    if ((lv ? daysSince(lv.date) : 0) < flt.min) return false;
+    if (q) {
+      const hay = norm([c.name, c.address, c.phone, c.notes, (c.transfer && c.transfer.to)]
+        .concat((c.visits || []).flatMap(v => [v.text, v.pub, v.question, v.companion])).join(' '));
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  arr.sort((a, b) => {
+    const da = (lastVisit(a) || {}).date || '', db = (lastVisit(b) || {}).date || '';
+    return flt.sort === 'old' ? da.localeCompare(db) : db.localeCompare(da);
+  });
+  $('#resCount').textContent = arr.length + (arr.length === 1 ? ' revisita' : ' revisitas');
+  if (!arr.length) {
+    $('#list').innerHTML = `<div class="empty">${contacts.length ? 'Nenhuma revisita com esse filtro.' : 'Nenhuma revisita cadastrada ainda.<br>Toque em “Nova revisita” para começar.'}</div>`;
+    return;
+  }
+  $('#list').innerHTML = arr.map(c => {
+    const lv = lastVisit(c), d = lv ? daysSince(lv.date) : 0;
+    const cls = d >= 30 ? 'late' : d >= 15 ? 'warn' : 'ok';
+    return `<div class="card" data-id="${c.id}">
+      ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : '<div class="thumb">🏠</div>'}
+      <div style="min-width:0;flex:1">
+        <div class="nm">${esc(c.name)}</div>
+        ${c.address ? `<div class="ad">${esc(c.address)}</div>` : ''}
+        ${lv ? `<span class="badge ${cls}">Última visita: ${fmt(lv.date)} · ${ago(d)}</span>` : ''}
+        ${lv && lv.question ? `<div class="q">❓ ${esc(lv.question)}</div>` : ''}
+        ${c.transfer ? `<div class="q muted">➡️ Passada para ${esc(c.transfer.to || 'outro irmão')}</div>` : ''}
+      </div></div>`;
+  }).join('');
+  $('#list').querySelectorAll('.card').forEach(el => el.onclick = () => openDetail(el.dataset.id));
+}
+
+/* ========== tela cheia (sheet) ========== */
+function sheet(title, body, back) {
+  const s = $('#sheet');
+  s.hidden = false;
+  s.innerHTML = `<div class="sh-head"><button class="icon" id="shBack" aria-label="Voltar">←</button><h2>${esc(title)}</h2></div><div class="sh-body">${body}</div>`;
+  $('#shBack').onclick = back || closeSheet;
+  s.scrollTop = 0;
+  document.body.classList.add('lock');
+  if (!(history.state && history.state.sheet)) history.pushState({ sheet: 1 }, '');
+}
+function closeSheet() {
+  const s = $('#sheet');
+  s.hidden = true; s.innerHTML = '';
+  document.body.classList.remove('lock');
+  if (history.state && history.state.sheet) history.back();
+  renderList();
+}
+window.addEventListener('popstate', () => {
+  const s = $('#sheet');
+  if (!s.hidden) { s.hidden = true; s.innerHTML = ''; document.body.classList.remove('lock'); renderList(); }
+});
+
+/* ========== campos ========== */
+function field(id, label, val, o) {
+  o = o || {}; val = val || '';
+  const common = `id="${id}" placeholder="${esc(o.ph || '')}"`;
+  return `<label class="fld"><span>${label}</span>${o.area
+    ? `<textarea ${common} rows="${o.rows || 2}">${esc(val)}</textarea>`
+    : `<input ${common} type="${o.type || 'text'}" value="${esc(val)}" ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.auto ? `autocomplete="${o.auto}"` : 'autocomplete="off"'}>`}</label>`;
+}
+function visitFields(v, prefix) {
+  v = v || {};
+  return field(prefix + 'date', 'Data da visita', v.date || todayISO(), { type: 'date' }) +
+    field(prefix + 'text', '📖 Texto lido', v.text, { ph: 'Ex.: Salmo 83:18', area: true }) +
+    field(prefix + 'pub', '📚 Publicação deixada', v.pub, { ph: 'Ex.: Revista Despertai! nº 2' }) +
+    field(prefix + 'q', '❓ Pergunta deixada para a revisita', v.question, { ph: 'Ex.: Por que Deus permite o sofrimento?', area: true }) +
+    field(prefix + 'comp', '👥 Companheiro de pregação (opcional)', v.companion, { ph: 'Ex.: Irmão João' });
+}
+function readVisit(prefix, old) {
+  return {
+    id: (old && old.id) || uid(),
+    date: $('#' + prefix + 'date').value || todayISO(),
+    text: $('#' + prefix + 'text').value.trim(),
+    pub: $('#' + prefix + 'pub').value.trim(),
+    question: $('#' + prefix + 'q').value.trim(),
+    companion: $('#' + prefix + 'comp').value.trim()
+  };
+}
+
+/* ========== foto e GPS ========== */
+function resizeImage(file, max = 800, quality = 0.68) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * k), h = Math.round(img.height * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(cv.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src = url;
+  });
+}
+function mediaBlock() {
+  return `<div class="sec">📍 Localização e foto da casa</div>
+    <div class="row"><button type="button" class="btn ghost" id="btnGps">📍 Usar minha localização (GPS)</button></div>
+    <div class="hint" id="gpsStatus"></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn ghost" id="btnCam">📷 Tirar foto da frente</button><button type="button" class="btn ghost" id="btnGal">🖼️ Da galeria</button></div>
+    <div id="phWrap"></div>
+    <input type="file" id="phCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="phGal" accept="image/*" hidden>`;
+}
+function wireMedia(tmp) {
+  const showPhoto = () => {
+    $('#phWrap').innerHTML = tmp.photo ? `<img class="photo" src="${tmp.photo}" alt="Frente da casa"><button type="button" class="btn small ghost" id="phDel">Remover foto</button>` : '';
+    const d = $('#phDel'); if (d) d.onclick = () => { tmp.photo = null; showPhoto(); };
+  };
+  const showGps = () => {
+    $('#gpsStatus').innerHTML = tmp.lat != null
+      ? `✅ Localização salva${tmp.acc ? ' (precisão ~' + Math.round(tmp.acc) + ' m)' : ''}. <a href="${mapUrl(tmp)}" target="_blank" rel="noopener">Ver no mapa</a> · <a href="#" id="gpsDel">remover</a>`
+      : 'Dica: faça isso em frente à casa, com o GPS do celular ligado.';
+    const d = $('#gpsDel'); if (d) d.onclick = e => { e.preventDefault(); tmp.lat = tmp.lng = tmp.acc = null; showGps(); };
+  };
+  const onFile = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { tmp.photo = await resizeImage(f); } catch { alert('Não consegui abrir essa foto.'); }
+    e.target.value = ''; showPhoto();
+  };
+  $('#phCam').onchange = onFile; $('#phGal').onchange = onFile;
+  $('#btnCam').onclick = () => $('#phCam').click();
+  $('#btnGal').onclick = () => $('#phGal').click();
+  $('#btnGps').onclick = () => {
+    const st = $('#gpsStatus');
+    if (!navigator.geolocation) { st.textContent = 'Este aparelho não oferece GPS para o navegador.'; return; }
+    st.textContent = 'Buscando localização… aguarde alguns segundos.';
+    navigator.geolocation.getCurrentPosition(p => {
+      tmp.lat = p.coords.latitude; tmp.lng = p.coords.longitude; tmp.acc = p.coords.accuracy; showGps();
+    }, err => {
+      st.textContent = err.code === 1 ? 'Permissão negada. Libere a localização para este app nas configurações do celular/navegador.'
+        : err.code === 3 ? 'Demorou demais. Tente de novo, de preferência em local aberto.'
+        : 'Não consegui o sinal do GPS. Tente em local aberto.';
+    }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+  };
+  showPhoto(); showGps();
+}
+
+/* ========== cadastro / edição da pessoa ========== */
+function openForm(id) {
+  const c = id ? get(id) : null;
+  const tmp = { photo: c ? c.photo : null, lat: c ? c.lat : null, lng: c ? c.lng : null, acc: c ? c.acc : null };
+  sheet(c ? 'Editar revisita' : 'Nova revisita',
+    field('f_name', 'Nome *', c && c.name, { ph: 'Ex.: Dona Maria (casa azul)', auto: 'off' }) +
+    field('f_phone', 'Telefone (opcional)', c && c.phone, { type: 'tel', mode: 'tel', ph: '(73) 90000-0000' }) +
+    field('f_addr', 'Endereço', c && c.address, { ph: 'Rua, número, bairro, ponto de referência', area: true }) +
+    mediaBlock() +
+    field('f_notes', 'Observações (opcional)', c && c.notes, { ph: 'Melhor horário, interesses, família…', area: true }) +
+    (c ? '' : `<div class="sec">🗓️ Primeira visita</div>${visitFields(null, 'v_')}`) +
+    `<button class="btn full" id="save" style="margin-top:8px">Salvar</button>`,
+    c ? () => openDetail(c.id) : closeSheet);
+  wireMedia(tmp);
+  $('#save').onclick = async () => {
+    const name = $('#f_name').value.trim();
+    if (!name) { alert('Informe o nome (ou uma forma de lembrar da pessoa).'); return; }
+    const o = c ? Object.assign({}, c) : { id: uid(), createdAt: Date.now(), visits: [] };
+    o.name = name; o.phone = $('#f_phone').value.trim(); o.address = $('#f_addr').value.trim();
+    o.notes = $('#f_notes').value.trim(); o.photo = tmp.photo; o.lat = tmp.lat; o.lng = tmp.lng; o.acc = tmp.acc;
+    if (!c) o.visits = [readVisit('v_')];
+    try { await saveContact(o); } catch (e) { alert(e.message === 'grande' ? 'Esta revisita ficou grande demais (foto/texto). Remova a foto ou reduza o texto.' : 'Erro ao salvar.'); return; }
+    openDetail(o.id);
+  };
+}
+
+/* ========== visita ========== */
+function openVisitForm(cid, vid) {
+  const c = get(cid);
+  const old = vid ? c.visits.find(v => v.id === vid) : null;
+  const base = old || { companion: (lastVisit(c) || {}).companion || '' };
+  sheet(old ? 'Editar visita' : 'Nova visita — ' + c.name,
+    visitFields(base, 'n_') + `<button class="btn full" id="saveV">Salvar visita</button>`,
+    () => openDetail(cid));
+  $('#saveV').onclick = async () => {
+    const v = readVisit('n_', old);
+    const o = Object.assign({}, c, { visits: c.visits.slice() });
+    if (old) o.visits = o.visits.map(x => x.id === old.id ? v : x); else o.visits.push(v);
+    await saveContact(o);
+    openDetail(cid);
+  };
+}
+
+/* ========== detalhe ========== */
+function openDetail(id) {
+  const c = get(id);
+  if (!c) { closeSheet(); return; }
+  const lv = lastVisit(c);
+  const visits = c.visits.map((v, i) => `<div class="visit">
+      <b>🗓️ ${fmt(v.date)}${i === 0 ? ' · ' + ago(daysSince(v.date)) : ''}</b>
+      ${v.text ? `<p>📖 ${esc(v.text)}</p>` : ''}
+      ${v.pub ? `<p>📚 ${esc(v.pub)}</p>` : ''}
+      ${v.question ? `<p>❓ ${esc(v.question)}</p>` : ''}
+      ${v.companion ? `<p class="muted">👥 ${esc(v.companion)}</p>` : ''}
+      <div class="row"><button class="btn small ghost" data-ev="${v.id}">Editar</button><button class="btn small danger" data-dv="${v.id}">Excluir</button></div>
+    </div>`).join('');
+  sheet(c.name,
+    (c.photo ? `<img class="photo" src="${c.photo}" alt="Frente da casa">` : '') +
+    (c.address ? `<p>🏠 ${esc(c.address)}</p>` : '') +
+    (c.lat != null ? `<p><a href="${mapUrl(c)}" target="_blank" rel="noopener">📍 Abrir localização no mapa</a></p>` : '') +
+    (c.phone ? `<p>📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> · <a href="https://wa.me/${waNum(c.phone)}" target="_blank" rel="noopener">WhatsApp</a></p>` : '') +
+    (c.notes ? `<p class="muted">📝 ${esc(c.notes)}</p>` : '') +
+    (c.transfer ? `<p><span class="tag">➡️ Passada para ${esc(c.transfer.to || 'outro irmão')} em ${fmt(c.transfer.at)}</span> <a href="#" id="unTr">desfazer</a></p>` : '') +
+    (lv && lv.question ? `<div class="q-hl"><b>Pergunta para a próxima visita:</b><br>${esc(lv.question)}</div>` : '') +
+    `<div class="row"><button class="btn" id="bNew">➕ Nova visita</button><button class="btn ghost" id="bShare">📲 Passar por WhatsApp</button></div>
+     <div class="row"><button class="btn ghost" id="bEdit">✏️ Editar dados</button><button class="btn danger" id="bDel">🗑️ Excluir</button></div>
+     <div class="sec">Histórico de visitas</div>${visits || '<p class="muted">Sem visitas.</p>'}`);
+  $('#bNew').onclick = () => openVisitForm(id);
+  $('#bEdit').onclick = () => openForm(id);
+  $('#bShare').onclick = () => openShare(id);
+  $('#bDel').onclick = async () => {
+    if (!confirm('Excluir ' + c.name + ' e todo o histórico? Não dá para desfazer.')) return;
+    await removeContact(id); closeSheet();
+  };
+  const u = $('#unTr'); if (u) u.onclick = async e => { e.preventDefault(); const o = Object.assign({}, c); delete o.transfer; await saveContact(o); openDetail(id); };
+  $('#sheet').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => openVisitForm(id, b.dataset.ev));
+  $('#sheet').querySelectorAll('[data-dv]').forEach(b => b.onclick = async () => {
+    if (c.visits.length <= 1) { alert('Mantenha pelo menos uma visita. Se quiser, exclua a revisita inteira.'); return; }
+    if (!confirm('Excluir esta visita?')) return;
+    const o = Object.assign({}, c, { visits: c.visits.filter(v => v.id !== b.dataset.dv) });
+    await saveContact(o); openDetail(id);
+  });
+}
+
+/* ========== passar por WhatsApp ========== */
+function buildMsg(c) {
+  const v = Object.assign({}, lastVisit(c) || {});
+  // se a última visita não tem texto/publicação, usa o mais recente que tiver
+  ['text', 'pub', 'question'].forEach(k => { if (!v[k]) { const o = c.visits.find(x => x[k]); if (o) v[k] = o[k]; } });
+  const L = ['*Revisita para você* 🏡', ''];
+  L.push('👤 *Nome:* ' + c.name);
+  if (c.phone) L.push('📞 *Telefone:* ' + c.phone);
+  if (c.address) L.push('🏠 *Endereço:* ' + c.address);
+  if (c.lat != null) L.push('📍 *Localização:* ' + mapUrl(c));
+  if (v.date) L.push('🗓️ *Última visita:* ' + fmt(v.date));
+  if (v.text) L.push('📖 *Texto lido:* ' + v.text);
+  if (v.pub) L.push('📚 *Publicação deixada:* ' + v.pub);
+  if (v.question) L.push('❓ *Pergunta para a revisita:* ' + v.question);
+  if (v.companion) L.push('👥 *Companheiro:* ' + v.companion);
+  if (c.notes) L.push('📝 *Obs.:* ' + c.notes);
+  if (c.visits.length > 1) L.push('🔁 Visitas anteriores: ' + (c.visits.length - 1));
+  return L.join('\n');
+}
+function openShare(id) {
+  const c = get(id);
+  sheet('Passar revisita',
+    `<p class="muted">Vai mandar nome, endereço, localização, texto lido, publicação e pergunta. ${c.photo ? 'A foto da casa vai junto se você usar “Enviar com foto”.' : ''}</p>` +
+    field('s_to', 'Nome do irmão (opcional, para você lembrar)', c.transfer && c.transfer.to) +
+    field('s_phone', 'WhatsApp do irmão (opcional)', '', { type: 'tel', mode: 'tel', ph: '(73) 90000-0000' }) +
+    `<p class="hint" style="margin-bottom:14px">Se não colocar o número, você escolhe o contato dentro do WhatsApp.</p>` +
+    `<div class="row"><button class="btn" id="sWa">💬 Abrir WhatsApp (texto)</button></div>` +
+    (c.photo ? `<div class="row"><button class="btn ghost" id="sPh">📷 Enviar com foto</button></div>` : '') +
+    `<div class="sec">Prévia da mensagem</div><pre style="white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.4 inherit">${esc(buildMsg(c))}</pre>`,
+    () => openDetail(id));
+  const mark = async () => {
+    const o = Object.assign({}, c, { transfer: { to: $('#s_to').value.trim(), at: todayISO() } });
+    await saveContact(o);
+  };
+  $('#sWa').onclick = async () => {
+    const n = waNum($('#s_phone').value);
+    const url = 'https://wa.me/' + n + '?text=' + encodeURIComponent(buildMsg(c));
+    await mark(); window.open(url, '_blank');
+  };
+  const p = $('#sPh');
+  if (p) p.onclick = async () => {
+    try {
+      const blob = await (await fetch(c.photo)).blob();
+      const f = new File([blob], 'casa.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        await mark();
+        await navigator.share({ files: [f], text: buildMsg(c) });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    alert('Seu navegador não permite enviar foto direto. Vou abrir o WhatsApp só com o texto; mande a foto depois.');
+    $('#sWa').click();
+  };
+}
+
+/* ========== backup ========== */
+function exportBackup() {
+  const data = { app: 'revisitas', version: 1, exportedAt: new Date().toISOString(), contacts };
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'revisitas-backup-' + todayISO() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  ls.set('lastBackup', String(Date.now()));
+  renderBanner();
+}
+$('#importFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!data || data.app !== 'revisitas' || !Array.isArray(data.contacts)) throw new Error('formato');
+    if (!confirm('Importar ' + data.contacts.length + ' revisitas? As que já existem serão atualizadas.')) return;
+    for (const c of data.contacts) { if (c && c.id && Array.isArray(c.visits)) await saveContact(c); }
+    alert('Importação concluída.'); closeSheet(); renderList();
+  } catch { alert('Esse arquivo não parece um backup do app Revisitas.'); }
+  e.target.value = '';
+};
+function openMenu() {
+  sheet('Menu',
+    `<p class="muted">Conta: <b>${esc(currentUser ? currentUser.email : '')}</b></p>
+     <div class="row"><button class="btn ghost" id="mOut">🚪 Sair da conta</button></div>
+     <div class="row"><button class="btn" id="mExp">💾 Exportar backup</button></div>
+     <div class="row"><button class="btn ghost" id="mImp">📥 Importar backup</button></div>
+     <p class="hint">Seus dados ficam salvos na sua conta (só você enxerga) e também no aparelho, então funciona sem internet e sincroniza quando o sinal voltar. Mesmo assim, faça backup de vez em quando e guarde o arquivo em local seguro (ele contém dados pessoais dos moradores).</p>
+     <div class="sec">Dicas</div>
+     <p class="hint">• Para instalar: no iPhone, abra no Safari → Compartilhar → “Adicionar à Tela de Início”. No Android, Chrome → ⋮ → “Instalar app”.<br>• Funciona sem internet.<br>• Os filtros “+15 / +30 / +60 dias” mostram quem está há mais tempo sem visita.</p>`);
+  $('#mExp').onclick = exportBackup;
+  $('#mOut').onclick = async () => { if (confirm('Sair da conta neste aparelho?')) { try { await cloud.logout(); } catch (e) { syncError(e); } } };
+  $('#mImp').onclick = () => $('#importFile').click();
+}
+
+/* ========== login ========== */
+let currentUser = null;
+const authMsg = e => ({
+  'auth/invalid-credential': 'E-mail ou senha incorretos.',
+  'auth/wrong-password': 'E-mail ou senha incorretos.',
+  'auth/user-not-found': 'E-mail ou senha incorretos.',
+  'auth/invalid-email': 'E-mail inválido.',
+  'auth/email-already-in-use': 'Já existe uma conta com esse e-mail. Use “Entrar”.',
+  'auth/weak-password': 'Senha fraca: use pelo menos 6 caracteres.',
+  'auth/missing-password': 'Digite a senha.',
+  'auth/network-request-failed': 'Sem internet. Conecte para entrar.',
+  'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.',
+  'app/not-configured': 'O app ainda não foi configurado com o Firebase.'
+}[e && e.code] || 'Não deu certo. Tente de novo.');
+function authScreen() {
+  const a = $('#auth'); a.hidden = false;
+  a.innerHTML = `<div class="auth-card"><h1>Revisitas</h1>
+    <p class="muted">Entre para guardar e sincronizar suas revisitas entre seus aparelhos. Só você vê os seus dados.</p>
+    ${cloud.configured ? '' : '<div class="warnbox">⚠️ Falta colar a configuração do Firebase no arquivo <b>firebase-config.js</b>.</div>'}
+    ${field('a_email', 'E-mail', '', { type: 'email', mode: 'email', auto: 'email' })}
+    ${field('a_pass', 'Senha (mínimo 6 caracteres)', '', { type: 'password', auto: 'current-password' })}
+    <div class="hint err" id="a_msg" style="margin:0 0 10px"></div>
+    <div class="row"><button class="btn" id="a_in">Entrar</button><button class="btn ghost" id="a_up">Criar conta</button></div>
+    <p><a href="#" id="a_rs">Esqueci a senha</a></p></div>`;
+  const msg = (t, ok) => { const m = $('#a_msg'); m.textContent = t; m.style.color = ok ? 'var(--ok)' : ''; };
+  const run = async fn => {
+    const email = $('#a_email').value.trim(), pw = $('#a_pass').value;
+    if (!email) { msg('Digite o e-mail.'); return; }
+    msg('Aguarde…', true);
+    try { await fn(email, pw); } catch (e) { msg(authMsg(e)); }
+  };
+  $('#a_in').onclick = () => run((e, p) => cloud.signIn(e, p));
+  $('#a_up').onclick = () => run((e, p) => cloud.signUp(e, p));
+  $('#a_rs').onclick = async ev => {
+    ev.preventDefault();
+    const email = $('#a_email').value.trim();
+    if (!email) { msg('Digite seu e-mail acima e toque de novo em “Esqueci a senha”.'); return; }
+    try { await cloud.reset(email); msg('Enviamos um e-mail para redefinir a senha (veja também o spam).', true); } catch (e) { msg(authMsg(e)); }
+  };
+}
+function resetUI() {
+  const s = $('#sheet'); s.hidden = true; s.innerHTML = '';
+  document.body.classList.remove('lock');
+}
+
+/* ========== início ========== */
+$('#fab').onclick = () => openForm();
+$('#menuBtn').onclick = openMenu;
+$('#q').oninput = e => { flt.q = e.target.value; renderList(); };
+$('#sort').onchange = e => { flt.sort = e.target.value; renderList(); };
+let lastPending = false;
+window.addEventListener('online', () => setSync(lastPending ? 'pending' : 'ok'));
+window.addEventListener('offline', () => setSync('offline'));
+cloud.onAuth(u => {
+  currentUser = u;
+  if (u) {
+    $('#auth').hidden = true;
+    cloud.listen((list, meta) => {
+      contacts = list.map(c => { c.visits = c.visits || []; sortVisits(c); return c; });
+      lastPending = meta.pending;
+      setSync(!navigator.onLine ? 'offline' : meta.pending ? 'pending' : 'ok');
+      if ($('#sheet').hidden) renderList(); else renderBanner();
+    }, syncError);
+    renderList();
+  } else {
+    cloud.stop(); contacts = []; setSync(''); resetUI(); renderList(); authScreen();
+  }
+});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+renderList();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
